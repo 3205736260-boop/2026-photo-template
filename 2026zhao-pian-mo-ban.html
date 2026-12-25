@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>2026照片模板</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root{
+    --bg:#0c0c0f; --panel:#16161b; --panel2:#1d1d24; --line:#2a2a33;
+    --text:#f5f3ee; --muted:#a7a3ad; --pink:#ff7aa8; --yellow:#ffd93d;
+    --radius:18px;
+  }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:
+      radial-gradient(900px 480px at 85% -10%, rgba(255,122,168,.14), transparent 60%),
+      radial-gradient(800px 460px at -10% 0%, rgba(255,217,61,.10), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .wrap{ max-width:1180px; margin:0 auto; padding:22px 18px 40px; }
+  header{ display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:18px; }
+  h1{ font-size:clamp(26px,4.5vw,40px); line-height:1.12; margin:0; letter-spacing:.01em; font-weight:800; }
+  h1 .yr{
+    background:linear-gradient(180deg,#ff7aa8,#ffb26b 55%,#ffd93d);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .sub{ color:var(--muted); margin:8px 0 0; font-size:15px; line-height:1.55; max-width:560px; }
+  .badge{
+    font-size:13px; color:var(--muted); border:1px solid var(--line); background:rgba(255,255,255,.03);
+    padding:8px 12px; border-radius:999px; white-space:nowrap;
+  }
+  .badge b{ color:var(--text); font-weight:700; }
+
+  .layout{ display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:20px; align-items:start; }
+  @media (max-width:900px){ .layout{ grid-template-columns:1fr; } }
+
+  .stage-card{
+    background:#000; border:1px solid var(--line); border-radius:var(--radius);
+    padding:14px; box-shadow:0 24px 60px rgba(0,0,0,.45);
+  }
+  .stage{ display:flex; justify-content:center; }
+  canvas#preview{
+    display:block; width:100%; height:auto; border-radius:8px; background:#111;
+  }
+  canvas#preview.portrait{ width:min(430px,100%); }
+  .stage-meta{
+    display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;
+    color:var(--muted); font-size:13px; padding:12px 2px 2px;
+  }
+  .stage-meta b{ color:var(--text); }
+
+  .quick{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; }
+  @media (max-width:520px){ .quick{ grid-template-columns:1fr; } }
+  button{
+    font:inherit; cursor:pointer; border-radius:14px; border:1px solid var(--line);
+    background:var(--panel2); color:var(--text); min-height:52px; padding:12px 16px;
+    font-size:16px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    transition:transform .08s ease, filter .15s ease, background .15s ease;
+  }
+  button:active{ transform:scale(.985); }
+  button:disabled{ opacity:.45; cursor:default; transform:none; }
+  .btn-primary{
+    border:none; color:#2a1503;
+    background:linear-gradient(180deg,#ff8fb2,#ffb26b 55%,#ffd93d);
+    box-shadow:0 10px 28px rgba(255,150,90,.28);
+  }
+  .btn-primary:hover{ filter:brightness(1.05); }
+  .btn-ghost:hover{ background:#23232c; }
+
+  .panel{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:18px; display:flex; flex-direction:column; gap:20px;
+  }
+  .group label.title{ display:block; font-size:13px; font-weight:700; letter-spacing:.08em; color:var(--muted); margin-bottom:10px; }
+  .hint{ color:var(--muted); font-size:13px; line-height:1.6; margin:10px 0 0; }
+
+  .drop{
+    border:1.5px dashed #3d3d49; border-radius:14px; padding:20px 16px; text-align:center;
+    cursor:pointer; background:rgba(255,255,255,.02); transition:border-color .15s, background .15s;
+    min-height:52px;
+  }
+  .drop:hover,.drop.over{ border-color:var(--pink); background:rgba(255,122,168,.06); }
+  .drop .big{ font-size:17px; font-weight:800; }
+  .drop .small{ color:var(--muted); font-size:13px; margin-top:6px; line-height:1.55; }
+  .drop .icon{ font-size:26px; line-height:1; margin-bottom:8px; }
+
+  .seg{ display:grid; grid-template-columns:1fr 1fr; background:#101014; border:1px solid var(--line); border-radius:13px; padding:4px; gap:4px; }
+  .seg button{ border:none; background:transparent; min-height:48px; border-radius:10px; font-size:15px; color:var(--muted); flex-direction:column; gap:1px; padding:7px 6px; }
+  .seg button small{ font-size:11px; font-weight:600; opacity:.75; letter-spacing:.04em; }
+  .seg button.on{ background:#2a2a34; color:var(--text); box-shadow:inset 0 0 0 1px #3a3a46; }
+
+  .count-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .count-head label.title{ margin-bottom:0; }
+  .count-value{ font-size:24px; font-weight:800; line-height:1; font-variant-numeric:tabular-nums; }
+  .count-value span{
+    background:linear-gradient(180deg,#ff7aa8,#ffb26b 55%,#ffd93d);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .count-value small{ font-size:13px; font-weight:700; color:var(--muted); }
+  .count-row{ display:flex; align-items:center; gap:10px; margin-top:6px; }
+  .step-btn{ width:48px; height:48px; min-height:48px; padding:0; border-radius:50%; font-size:24px; line-height:1; flex:0 0 auto; }
+  input[type="range"]{
+    flex:1; min-width:0; height:48px; margin:0; background:transparent; cursor:pointer;
+    -webkit-appearance:none; appearance:none; --fill:65%;
+  }
+  input[type="range"]::-webkit-slider-runnable-track{
+    height:8px; border-radius:999px;
+    background-image:linear-gradient(90deg,#ff7aa8,#ffb26b 55%,#ffd93d),linear-gradient(#26262f,#26262f);
+    background-size:var(--fill) 100%,100% 100%; background-repeat:no-repeat;
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none; appearance:none; width:28px; height:28px; margin-top:-10px;
+    border-radius:50%; background:#fff; border:3px solid #ff8fb2;
+    box-shadow:0 4px 14px rgba(0,0,0,.45);
+  }
+  input[type="range"]::-moz-range-track{ height:8px; border-radius:999px; background:#26262f; }
+  input[type="range"]::-moz-range-progress{
+    height:8px; border-radius:999px;
+    background:linear-gradient(90deg,#ff7aa8,#ffb26b 55%,#ffd93d);
+  }
+  input[type="range"]::-moz-range-thumb{
+    width:22px; height:22px; border-radius:50%; background:#fff; border:3px solid #ff8fb2;
+    box-shadow:0 4px 14px rgba(0,0,0,.45);
+  }
+  .count-scale{
+    display:flex; justify-content:space-between; color:var(--muted); font-size:12px;
+    font-weight:600; padding:0 58px; margin-top:-4px;
+  }
+
+  .swatches{ display:flex; gap:12px; flex-wrap:wrap; }
+  .swatch{
+    width:52px; height:52px; min-height:52px; border-radius:50%; padding:0; border:2px solid transparent;
+    position:relative; flex:0 0 auto;
+  }
+  .swatch.on{ border-color:#fff; box-shadow:0 0 0 3px rgba(255,255,255,.18); }
+  .swatch span{
+    position:absolute; left:50%; top:calc(100% + 5px); transform:translateX(-50%);
+    font-size:11px; color:var(--muted); white-space:nowrap; font-weight:600;
+  }
+  .swatch-wrap{ padding-bottom:20px; }
+
+  .row{ display:flex; gap:10px; }
+  .row > *{ flex:1; }
+  input[type="text"]{
+    width:100%; min-height:52px; border-radius:13px; border:1px solid var(--line);
+    background:#101014; color:var(--text); font:inherit; font-size:20px; font-weight:800;
+    letter-spacing:.28em; text-align:center; padding:10px 8px 10px calc(8px + .28em); outline:none;
+  }
+  input[type="text"]:focus{ border-color:var(--pink); }
+
+  .status{ font-size:14px; color:var(--muted); line-height:1.6; min-height:22px; }
+  .status b{ color:var(--text); }
+
+  .result{ display:none; margin-top:20px; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:18px; }
+  .result.show{ display:block; }
+  .result h2{ margin:0 0 6px; font-size:18px; }
+  .result p{ margin:0 0 14px; color:var(--muted); font-size:14px; line-height:1.6; }
+  .result img{ display:block; max-width:100%; height:auto; border-radius:10px; margin:0 auto; }
+  .result img.portrait{ max-width:min(430px,100%); }
+  .result .row{ margin-top:14px; }
+  a.btn{
+    text-decoration:none; border-radius:14px; min-height:52px; padding:12px 16px; font-size:16px; font-weight:700;
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    background:var(--panel2); color:var(--text); border:1px solid var(--line);
+  }
+  footer{ color:#6f6b78; font-size:13px; line-height:1.7; margin-top:26px; text-align:center; }
+  .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1><span class="yr">2026</span> 照片拼贴模板</h1>
+      <p class="sub">把这一年拍的照片一股脑传进来，自动拼成满屏拼贴，中间压上粉黄渐变的年份数字。横版做封面、竖版做壁纸或朋友圈图都行。</p>
+    </div>
+    <div class="badge" id="countBadge">还没传照片 · 先看看效果</div>
+  </header>
+
+  <div class="layout">
+    <div>
+      <div class="stage-card">
+        <div class="stage"><canvas id="preview" width="1600" height="900" aria-label="拼贴预览"></canvas></div>
+        <div class="stage-meta">
+          <span id="metaLeft">横版 16:9</span>
+          <span id="metaRight">导出 <b>2560 × 1440</b> PNG</span>
+        </div>
+      </div>
+
+      <div class="quick">
+        <button class="btn-ghost" id="shuffleBtn" type="button">🔀 随机打乱</button>
+        <button class="btn-primary" id="downloadBtn" type="button">⬇ 下载高清 PNG</button>
+      </div>
+
+      <section class="result" id="resultBox" aria-live="polite">
+        <h2>生成好了 🎉</h2>
+        <p id="resultHint">如果下载没反应，长按下面这张图，选「保存到相册 / 存储图像」就行。</p>
+        <img id="resultImg" alt="生成的 2026 照片拼贴图" />
+        <div class="row">
+          <a class="btn" id="resultLink" href="#" download="2026-collage.png">保存这张图</a>
+        </div>
+      </section>
+    </div>
+
+    <aside class="panel">
+      <div class="group">
+        <label class="title">① 上传你的照片</label>
+        <div class="drop" id="drop" role="button" tabindex="0" aria-label="选择照片上传">
+          <div class="icon">🖼️</div>
+          <div class="big" id="dropTitle">点这里选照片</div>
+          <div class="small">可以一次选几十张；电脑上也能把照片拖进来。<br>照片只在这台设备上处理，不会上传到任何地方。</div>
+        </div>
+        <input class="sr-only" type="file" id="fileInput" accept="image/*" multiple />
+        <p class="hint" id="gridHint"></p>
+        <div class="row" style="margin-top:12px">
+          <button class="btn-ghost" id="clearBtn" type="button" disabled>清空重选</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <label class="title">② 构图方向</label>
+        <div class="seg" role="group" aria-label="构图方向">
+          <button type="button" id="oriLand" class="on">横构图<small>16 : 9</small></button>
+          <button type="button" id="oriPort">竖构图<small>9 : 16</small></button>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="count-head">
+          <label class="title" for="countRange">③ 图片张数</label>
+          <div class="count-value"><span id="countValue">36</span><small> 张</small></div>
+        </div>
+        <div class="count-row">
+          <button class="btn-ghost step-btn" id="countMinus" type="button" aria-label="减少一张">−</button>
+          <input type="range" id="countRange" min="10" max="50" step="1" value="36" aria-label="图片张数，10到50张" />
+          <button class="btn-ghost step-btn" id="countPlus" type="button" aria-label="增加一张">+</button>
+        </div>
+        <div class="count-scale"><span>10 张</span><span>50 张</span></div>
+        <p class="hint">张数少，每张照片更大、更看得清；张数多，拼贴更密、更热闹。</p>
+      </div>
+
+      <div class="group">
+        <label class="title">④ 数字配色</label>
+        <div class="swatches" id="swatches"></div>
+      </div>
+
+      <div class="group">
+        <label class="title" for="yearInput">⑤ 年份数字（可改）</label>
+        <input type="text" id="yearInput" value="2026" maxlength="6" inputmode="numeric" autocomplete="off" />
+        <p class="hint">填 1–6 位数字，比如改成 2025 做去年总结。</p>
+      </div>
+
+      <div class="group">
+        <div class="count-head">
+          <label class="title" for="fontRange">⑥ 数字大小</label>
+          <div class="count-value"><span id="fontValue">100</span><small> %</small></div>
+        </div>
+        <div class="count-row">
+          <button class="btn-ghost step-btn" id="fontMinus" type="button" aria-label="数字减小">−</button>
+          <input type="range" id="fontRange" min="50" max="150" step="1" value="100" aria-label="数字大小，50%到150%" />
+          <button class="btn-ghost step-btn" id="fontPlus" type="button" aria-label="数字加大">+</button>
+        </div>
+        <div class="count-scale"><span>50%</span><span>150%</span></div>
+        <p class="hint">调小能露出更多照片；调大数字更抢眼，超过画面宽度时两侧会出血到边缘。</p>
+      </div>
+
+      <div class="group">
+        <div class="count-head">
+          <label class="title" for="weightRange">⑦ 数字粗细</label>
+          <div class="count-value"><span id="weightValue">100</span><small id="weightLabel">% · 标准</small></div>
+        </div>
+        <div class="count-row">
+          <button class="btn-ghost step-btn" id="weightMinus" type="button" aria-label="数字变细">−</button>
+          <input type="range" id="weightRange" min="35" max="130" step="1" value="100" aria-label="数字粗细，35%到130%" />
+          <button class="btn-ghost step-btn" id="weightPlus" type="button" aria-label="数字变粗">+</button>
+        </div>
+        <div class="count-scale"><span>细</span><span>特粗</span></div>
+        <p class="hint">调细，数字镂空更大、透出更多照片；调粗，数字更厚重抢眼。100% 就是现在的粗细。</p>
+      </div>
+
+      <div class="status" id="status" aria-live="polite"></div>
+    </aside>
+  </div>
+
+  <footer>图片张数 10–50 张可调 · 数字大小 50%–150%、粗细 35%–130% 可调 · 照片按原比例裁切填充，不拉伸变形 · 不够时会自动重复使用 · 导出为高清 PNG</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- state ---------- */
+  var state = {
+    orientation: "landscape",        // landscape | portrait
+    photos: [],                      // downscaled canvases
+    order: [],                       // indices into photos, display order
+    seed: 20261226,
+    theme: 0,
+    count: 36,                       // collage cells, 10-50
+    fontSize: 100,                   // digit size percent, 50-150
+    fontWeight: 100,                 // digit stroke thickness percent, 35-130
+    year: "2026"
+  };
+
+  var THEMES = [
+    { name:"粉黄",   stops:["#ff7aa8","#ffb26b","#ffd93d"] },
+    { name:"落日",   stops:["#ff416c","#ff7b54","#ffc371"] },
+    { name:"蓝紫",   stops:["#7b61ff","#b388ff","#4dd0e1"] },
+    { name:"青柠",   stops:["#1fd6a2","#a8e063","#f9e04b"] },
+    { name:"纯白",   stops:["#ffffff","#f1efe9","#dcd8ce"] }
+  ];
+
+  var SIZES = {
+    landscape: { preview:[1600,900],  export:[2560,1440], label:"横版 16:9", file:"2026-collage-landscape.png" },
+    portrait:  { preview:[900,1600],  export:[1440,2560], label:"竖版 9:16", file:"2026-collage-portrait.png" }
+  };
+
+  /* seven-segment style block digits, like the reference */
+  var SEG = {
+    "0":"ABCDEF", "1":"BC", "2":"ABGED", "3":"ABGCD", "4":"FGBC",
+    "5":"AFGCD", "6":"AFGECD", "7":"ABC", "8":"ABCDEFG", "9":"AFGBCD"
+  };
+
+  /* ---------- helpers ---------- */
+  function mulberry32(a){
+    return function(){
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function $(id){ return document.getElementById(id); }
+
+  /* ---------- grid layout: exactly `count` cells, full-bleed ---------- */
+  function buildCells(W, H, orientation, seed, count){
+    var rnd = mulberry32(seed);
+    count = Math.max(10, Math.min(50, Math.round(count) || 36));
+    // pick a row count so the average cell keeps a photo-like aspect
+    var targetAspect = orientation === "landscape" ? 1.5 : 1.2;
+    var rows = Math.round(Math.sqrt(targetAspect * count * H / W));
+    rows = Math.max(2, Math.min(rows, Math.floor(count / 2)));
+    // distribute count across rows as evenly as possible…
+    var base = Math.floor(count / rows), extra = count - base * rows;
+    var perRow = [], i, j;
+    for(i=0;i<rows;i++) perRow.push(base + (i < extra ? 1 : 0));
+    // …then shuffle which rows get the extra cell
+    for(i=rows-1;i>0;i--){
+      j = Math.floor(rnd()*(i+1));
+      var tmp = perRow[i]; perRow[i] = perRow[j]; perRow[j] = tmp;
+    }
+    // a few seeded transfers so rows aren't all the same length
+    if(base >= 4){
+      var moves = Math.floor(rows / 2);
+      for(i=0;i<moves;i++){
+        var from = Math.floor(rnd()*rows), to = Math.floor(rnd()*rows);
+        if(from !== to && perRow[from] > base - 1 && perRow[to] < base + 2){
+          perRow[from]--; perRow[to]++;
+        }
+      }
+    }
+    var rowW = [], total = 0;
+    for(i=0;i<rows;i++){ var w = 0.82 + rnd()*0.42; rowW.push(w); total += w; }
+    var cells = [], y = 0;
+    for(i=0;i<rows;i++){
+      var rh = H * rowW[i] / total;
+      var cols = perRow[i];
+      var colW = [], ct = 0;
+      for(j=0;j<cols;j++){ var cw = 0.72 + rnd()*0.85; colW.push(cw); ct += cw; }
+      var x = 0;
+      for(j=0;j<cols;j++){
+        var wpx = W * colW[j] / ct;
+        cells.push({
+          x:x, y:y, w:wpx, h:rh,
+          fx:0.28 + rnd()*0.44,            // crop focal point
+          fy:0.28 + rnd()*0.44,
+          deco: rnd()                      // placeholder variation
+        });
+        x += wpx;
+      }
+      y += rh;
+    }
+    return cells;
+  }
+
+  /* ---------- placeholder tile (before any upload) ---------- */
+  var PALETTES = [
+    ["#1d3a6e","#e88ca0","#ffd9a0","#2c4a73","#16283f"],
+    ["#0f2e4d","#3e7cb1","#f6e8c8","#1d4e5e","#0d2b33"],
+    ["#2b1b4d","#c86b98","#ffb26b","#3d2a63","#1d1433"],
+    ["#123332","#2e8b74","#ffe9a8","#1c5245","#0b2926"],
+    ["#40224d","#e07a5f","#ffd93d","#5c3358","#2c1733"],
+    ["#1a2a5e","#7b8cde","#ffffff","#2c3e70","#141f42"],
+    ["#5e2a1a","#e8935c","#fff3c4","#7a3b26","#3d1d12"],
+    ["#0d3b4c","#48b8a8","#fef9c3","#175263","#082630"]
+  ];
+  function drawPlaceholder(ctx, cell, idx){
+    var p = PALETTES[idx % PALETTES.length];
+    var rnd = mulberry32(1000 + idx*7919 + Math.floor(cell.deco*100000));
+    var x=cell.x, y=cell.y, w=cell.w, h=cell.h;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x,y,w,h); ctx.clip();
+    var g = ctx.createLinearGradient(0,y,0,y+h);
+    g.addColorStop(0,p[0]); g.addColorStop(1,p[1]);
+    ctx.fillStyle = g; ctx.fillRect(x,y,w,h);
+    // stars
+    ctx.fillStyle = "rgba(255,255,255,.55)";
+    for(var s=0;s<14;s++){
+      var sx=x+rnd()*w, sy=y+rnd()*h*0.55, sr=0.8+rnd()*1.6;
+      ctx.globalAlpha = 0.25+rnd()*0.6;
+      ctx.beginPath(); ctx.arc(sx,sy,sr,0,6.2832); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    // sun / moon
+    var sunX = x + w*(0.25+rnd()*0.5), sunY = y + h*(0.3+rnd()*0.3), sunR = Math.min(w,h)*(0.1+rnd()*0.09);
+    var sg = ctx.createRadialGradient(sunX,sunY,0,sunX,sunY,sunR*3.2);
+    sg.addColorStop(0,"rgba(255,240,200,.85)"); sg.addColorStop(1,"rgba(255,240,200,0)");
+    ctx.fillStyle = sg;
+    ctx.beginPath(); ctx.arc(sunX,sunY,sunR*3.2,0,6.2832); ctx.fill();
+    ctx.fillStyle = p[2];
+    ctx.beginPath(); ctx.arc(sunX,sunY,sunR,0,6.2832); ctx.fill();
+    // ridges
+    function ridge(base, amp, color){
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(x, y+h);
+      var steps = 5;
+      for(var i=0;i<=steps;i++){
+        ctx.lineTo(x + w*i/steps, y + h*base - rnd()*h*amp);
+      }
+      ctx.lineTo(x+w, y+h); ctx.closePath(); ctx.fill();
+    }
+    ridge(0.78, 0.3, p[3]);
+    ridge(0.92, 0.22, p[4]);
+    ctx.restore();
+  }
+
+  /* ---------- photo cover-fill (crop, never stretch) ---------- */
+  function drawPhotoCover(ctx, img, cell){
+    var iw = img.width, ih = img.height;
+    var scale = Math.max(cell.w/iw, cell.h/ih);
+    var dw = iw*scale, dh = ih*scale;
+    var dx = cell.x + (cell.w-dw)*cell.fx;
+    var dy = cell.y + (cell.h-dh)*cell.fy;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(cell.x,cell.y,cell.w,cell.h); ctx.clip();
+    ctx.drawImage(img, dx, dy, dw, dh);
+    ctx.restore();
+  }
+
+  /* ---------- block digits with gradient; counters stay transparent ---------- */
+  function drawDigits(ctx, W, H, text, theme, orientation){
+    var n = text.length;
+    if(!n) return;
+    var gapRatio = 0.16, aspect = 1.3;             // h = w * aspect
+    var maxTotalW = W * (orientation==="landscape" ? 0.94 : 0.96);
+    var w = maxTotalW / (n + (n-1)*gapRatio);
+    var h = w * aspect;
+    var maxH = H * (orientation==="landscape" ? 0.52 : 0.24);
+    if(h > maxH){ h = maxH; w = h/aspect; }
+    var scale = Math.max(0.5, Math.min(1.5, (state.fontSize || 100) / 100));
+    w *= scale; h *= scale;          // scale around the centre; >100% may bleed off the sides
+    var gap = w*gapRatio;
+    var totalW = n*w + (n-1)*gap;
+    var x0 = (W-totalW)/2, y0 = (H-h)/2;
+    var weightScale = Math.max(0.35, Math.min(1.3, (state.fontWeight || 100) / 100));
+    var t = Math.min(w*0.46, w*0.33*weightScale);   // stroke thickness
+
+    var g = ctx.createLinearGradient(0,y0,0,y0+h);
+    g.addColorStop(0, theme.stops[0]);
+    g.addColorStop(0.55, theme.stops[1]);
+    g.addColorStop(1, theme.stops[2]);
+    ctx.fillStyle = g;
+
+    for(var i=0;i<n;i++){
+      var segs = SEG[text[i]] || "";
+      var x = x0 + i*(w+gap), y = y0;
+      var rects = {
+        A:[x, y, w, t],
+        G:[x, y+h/2-t/2, w, t],
+        D:[x, y+h-t, w, t],
+        F:[x, y, t, h/2],
+        B:[x+w-t, y, t, h/2],
+        E:[x, y+h/2, t, h/2],
+        C:[x+w-t, y+h/2, t, h/2]
+      };
+      for(var k=0;k<segs.length;k++){
+        var r = rects[segs[k]];
+        if(r) ctx.fillRect(r[0], r[1], r[2], r[3]);
+      }
+    }
+  }
+
+  /* ---------- full scene ---------- */
+  function drawScene(ctx, W, H){
+    ctx.fillStyle = "#0a0a0c";
+    ctx.fillRect(0,0,W,H);
+    var cells = buildCells(W,H,state.orientation,state.seed,state.count);
+    var seam = Math.max(2, W*0.0016);
+    var n = state.photos.length;
+    for(var i=0;i<cells.length;i++){
+      var c = cells[i];
+      var cell = { x:c.x+seam/2, y:c.y+seam/2, w:c.w-seam, h:c.h-seam, fx:c.fx, fy:c.fy, deco:c.deco };
+      if(n){
+        // more photos than cells: show the first `count` of the (shuffled) order;
+        // fewer: cycle through them to fill every cell
+        var pool = Math.min(n, cells.length);
+        var idx = state.order.length ? state.order[i % pool] : i % pool;
+        drawPhotoCover(ctx, state.photos[idx % n], cell);
+      } else {
+        drawPlaceholder(ctx, cell, i);
+      }
+    }
+    drawDigits(ctx, W, H, state.year || "2026", THEMES[state.theme], state.orientation);
+    return cells.length;
+  }
+
+  /* ---------- preview ---------- */
+  var preview = $("preview");
+  function render(){
+    var size = SIZES[state.orientation];
+    preview.width = size.preview[0];
+    preview.height = size.preview[1];
+    preview.className = state.orientation === "portrait" ? "portrait" : "";
+    var count = drawScene(preview.getContext("2d"), size.preview[0], size.preview[1]);
+    $("metaLeft").textContent = size.label + " · 共 " + count + " 张";
+    $("metaRight").innerHTML = "导出 <b>" + size.export[0] + " × " + size.export[1] + "</b> PNG";
+    var n = state.photos.length;
+    var range = $("countRange");
+    if(range){
+      range.value = state.count;
+      range.style.setProperty("--fill", ((state.count - 10) / 40 * 100) + "%");
+      $("countValue").textContent = state.count;
+      $("countMinus").disabled = state.count <= 10;
+      $("countPlus").disabled = state.count >= 50;
+    }
+    var fontRange = $("fontRange");
+    if(fontRange){
+      fontRange.value = state.fontSize;
+      fontRange.style.setProperty("--fill", (state.fontSize - 50) + "%");
+      $("fontValue").textContent = state.fontSize;
+      $("fontMinus").disabled = state.fontSize <= 50;
+      $("fontPlus").disabled = state.fontSize >= 150;
+    }
+    var weightRange = $("weightRange");
+    if(weightRange){
+      weightRange.value = state.fontWeight;
+      weightRange.style.setProperty("--fill", ((state.fontWeight - 35) / 95 * 100) + "%");
+      $("weightValue").textContent = state.fontWeight;
+      $("weightLabel").textContent = "% · " + (
+        state.fontWeight <= 60 ? "极细" :
+        state.fontWeight <= 90 ? "偏细" :
+        state.fontWeight <= 110 ? "标准" :
+        state.fontWeight <= 122 ? "偏粗" : "特粗");
+      $("weightMinus").disabled = state.fontWeight <= 35;
+      $("weightPlus").disabled = state.fontWeight >= 130;
+    }
+    $("countBadge").innerHTML = n
+      ? "已选 <b>" + n + "</b> 张照片"
+      : "还没传照片 · 先看看效果";
+    $("gridHint").textContent = n
+      ? (n > count
+          ? "已传 " + n + " 张，拼贴显示其中 " + count + " 张。点「随机打乱」可以换一批入选的，或者把张数调大。"
+          : n === count
+            ? "正好 " + count + " 张，一张不多一张不少，每张都上墙。"
+            : "已传 " + n + " 张、设定 " + count + " 张，不够的会自动重复填充" +
+              (n >= 10 ? "；把张数调到 " + n + " 就不会重复了。" : "。再多传些会更丰富。"))
+      : "现在设定 " + count + " 张，建议传 " + count + " 张左右效果最好；传得少也没关系，会自动重复填满。";
+    $("dropTitle").textContent = n ? "继续添加照片" : "点这里选照片";
+    $("clearBtn").disabled = !n;
+  }
+
+  function setStatus(html){ $("status").innerHTML = html || ""; }
+
+  /* ---------- upload ---------- */
+  var fileInput = $("fileInput"), drop = $("drop");
+  drop.addEventListener("click", function(){ fileInput.click(); });
+  drop.addEventListener("keydown", function(e){
+    if(e.key==="Enter" || e.key===" "){ e.preventDefault(); fileInput.click(); }
+  });
+  ["dragenter","dragover"].forEach(function(ev){
+    drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add("over"); });
+  });
+  ["dragleave","drop"].forEach(function(ev){
+    drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove("over"); });
+  });
+  drop.addEventListener("drop", function(e){
+    var files = e.dataTransfer && e.dataTransfer.files;
+    if(files && files.length) addFiles(files);
+  });
+  fileInput.addEventListener("change", function(){
+    if(fileInput.files.length) addFiles(fileInput.files);
+    fileInput.value = "";
+  });
+
+  function loadOne(file){
+    return new Promise(function(resolve){
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function(){
+        try{
+          var maxSide = 1200;
+          var scale = Math.min(1, maxSide/Math.max(img.naturalWidth, img.naturalHeight));
+          var c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(img.naturalWidth*scale));
+          c.height = Math.max(1, Math.round(img.naturalHeight*scale));
+          c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+          URL.revokeObjectURL(url);
+          resolve(c);
+        }catch(err){ URL.revokeObjectURL(url); resolve(null); }
+      };
+      img.onerror = function(){ URL.revokeObjectURL(url); resolve(null); };
+      img.src = url;
+    });
+  }
+
+  var busy = false;
+  function addFiles(fileList){
+    if(busy) return;
+    var files = Array.prototype.filter.call(fileList, function(f){
+      return !f.type || f.type.indexOf("image/")===0;
+    });
+    if(!files.length){ setStatus("没识别到图片文件，换一批试试。"); return; }
+    busy = true;
+    var done = 0, ok = 0, failed = 0;
+    setStatus("正在读取照片 <b>0 / " + files.length + "</b> …");
+    var chain = Promise.resolve();
+    files.forEach(function(f){
+      chain = chain.then(function(){ return loadOne(f); }).then(function(canvas){
+        done++;
+        if(canvas){ state.photos.push(canvas); ok++; } else { failed++; }
+        setStatus("正在读取照片 <b>" + done + " / " + files.length + "</b> …");
+        if(done % 6 === 0) render();
+      });
+    });
+    chain.then(function(){
+      busy = false;
+      state.order = state.photos.map(function(_,i){ return i; });
+      render();
+      setStatus("读好了 <b>" + ok + " 张</b>" + (failed ? "，" + failed + " 张没读出来（格式可能不支持）" : "") +
+        "。点「随机打乱」可以换排列，满意了就下载。");
+    });
+  }
+
+  $("clearBtn").addEventListener("click", function(){
+    state.photos = []; state.order = [];
+    render();
+    setStatus("已清空，重新选一批吧。");
+  });
+
+  /* ---------- controls ---------- */
+  function setOrientation(o){
+    state.orientation = o;
+    $("oriLand").classList.toggle("on", o==="landscape");
+    $("oriPort").classList.toggle("on", o==="portrait");
+    render();
+  }
+  $("oriLand").addEventListener("click", function(){ setOrientation("landscape"); });
+  $("oriPort").addEventListener("click", function(){ setOrientation("portrait"); });
+
+  function setCount(v){
+    state.count = Math.max(10, Math.min(50, Math.round(v) || 36));
+    render();
+  }
+  $("countRange").addEventListener("input", function(e){ setCount(+e.target.value); });
+  $("countMinus").addEventListener("click", function(){ setCount(state.count - 1); });
+  $("countPlus").addEventListener("click", function(){ setCount(state.count + 1); });
+
+  function setFontSize(v){
+    state.fontSize = Math.max(50, Math.min(150, Math.round(v) || 100));
+    render();
+  }
+  $("fontRange").addEventListener("input", function(e){ setFontSize(+e.target.value); });
+  $("fontMinus").addEventListener("click", function(){ setFontSize(state.fontSize - 5); });
+  $("fontPlus").addEventListener("click", function(){ setFontSize(state.fontSize + 5); });
+
+  function setFontWeight(v){
+    state.fontWeight = Math.max(35, Math.min(130, Math.round(v) || 100));
+    render();
+  }
+  $("weightRange").addEventListener("input", function(e){ setFontWeight(+e.target.value); });
+  $("weightMinus").addEventListener("click", function(){ setFontWeight(state.fontWeight - 5); });
+  $("weightPlus").addEventListener("click", function(){ setFontWeight(state.fontWeight + 5); });
+
+  var swWrap = $("swatches");
+  THEMES.forEach(function(theme, i){
+    var wrap = document.createElement("div");
+    wrap.className = "swatch-wrap";
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "swatch" + (i===state.theme ? " on" : "");
+    b.style.background = "linear-gradient(180deg," + theme.stops.join(",") + ")";
+    b.setAttribute("aria-label", "数字配色：" + theme.name);
+    var label = document.createElement("span");
+    label.textContent = theme.name;
+    b.appendChild(label);
+    b.addEventListener("click", function(){
+      state.theme = i;
+      Array.prototype.forEach.call(swWrap.querySelectorAll(".swatch"), function(el,j){
+        el.classList.toggle("on", j===i);
+      });
+      render();
+    });
+    wrap.appendChild(b);
+    swWrap.appendChild(wrap);
+  });
+
+  $("yearInput").addEventListener("input", function(e){
+    var v = e.target.value.replace(/[^0-9]/g,"").slice(0,6);
+    if(v !== e.target.value) e.target.value = v;
+    state.year = v || "2026";
+    render();
+  });
+
+  $("shuffleBtn").addEventListener("click", function(){
+    state.seed = Math.floor(Math.random()*1e9);
+    var order = state.photos.map(function(_,i){ return i; });
+    for(var i=order.length-1;i>0;i--){
+      var j = Math.floor(Math.random()*(i+1));
+      var tmp = order[i]; order[i]=order[j]; order[j]=tmp;
+    }
+    state.order = order;
+    render();
+    setStatus(state.photos.length > state.count ? "打乱好了，入选的 " + state.count + " 张也换了一批，这一版怎么样？" : state.photos.length ? "打乱好了，这一版怎么样？" : "换了个排版。传上你的照片后，打乱会连照片顺序一起换。");
+  });
+
+  /* ---------- export ---------- */
+  var lastUrl = null;
+  $("downloadBtn").addEventListener("click", function(){
+    var btn = $("downloadBtn");
+    btn.disabled = true;
+    btn.textContent = "正在生成高清图…";
+    setTimeout(function(){
+      try{
+        var size = SIZES[state.orientation];
+        var c = document.createElement("canvas");
+        c.width = size.export[0]; c.height = size.export[1];
+        drawScene(c.getContext("2d"), c.width, c.height);
+        c.toBlob(function(blob){
+          btn.disabled = false;
+          btn.textContent = "⬇ 下载高清 PNG";
+          if(!blob){ setStatus("生成失败了，再点一次试试。"); return; }
+          if(lastUrl) URL.revokeObjectURL(lastUrl);
+          lastUrl = URL.createObjectURL(blob);
+          var img = $("resultImg");
+          img.src = lastUrl;
+          img.className = state.orientation==="portrait" ? "portrait" : "";
+          var link = $("resultLink");
+          link.href = lastUrl;
+          link.download = size.file;
+          $("resultBox").classList.add("show");
+          var a = document.createElement("a");
+          a.href = lastUrl; a.download = size.file;
+          document.body.appendChild(a); a.click(); a.remove();
+          setStatus("已生成 <b>" + size.export[0] + " × " + size.export[1] + "</b> 高清图，共 " + state.count + " 张。" +
+            (state.photos.length ? "" : "这版用的是示例风景，传上你的照片再导一次就是你的年度封面了。"));
+          $("resultBox").scrollIntoView({ behavior:"smooth", block:"nearest" });
+        }, "image/png");
+      }catch(err){
+        btn.disabled = false;
+        btn.textContent = "⬇ 下载高清 PNG";
+        setStatus("生成失败了，再点一次试试。");
+      }
+    }, 30);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
